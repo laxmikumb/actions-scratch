@@ -1,0 +1,43 @@
+name: basics
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      name:
+        description: Who to greet
+        default: Laxmi
+jobs:
+  info:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          echo "event:  ${{ github.event_name }}"
+          echo "branch: ${{ github.ref_name }}"
+          echo "commit: ${{ github.sha }}"
+          echo "actor:  ${{ github.actor }}"
+          echo "greeting: hello ${{ inputs.name || 'from a push' }}"
+  fast:
+    runs-on: ubuntu-latest
+    steps:
+      - run: sleep 5 && echo "fast done"
+  slow:
+    runs-on: ubuntu-latest
+    steps:
+      - run: sleep 15 && echo "slow done"
+  after-both:
+    needs: [fast, slow]
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "ran after fast and slow"
+      - run: exit 1
+      - if: failure()
+        run: echo "this runs only because a step failed"
+      - if: success()
+        run: echo "never shown"
+  main-only:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "only on main"
