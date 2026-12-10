@@ -1,0 +1,24 @@
+name: concepts-pipeline
+on: [push, workflow_dispatch]
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: bash -n app.sh && echo "lint ok"
+  test:
+    needs: lint
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: bash app.sh | grep -q "hello" && echo "test ok"
+  build:
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: mkdir out && cp app.sh out/ && echo "built at $(date)" > out/BUILD_INFO
+      - uses: actions/upload-artifact@v4
+        with:
+          name: shoplite-bundle
+          path: out/
