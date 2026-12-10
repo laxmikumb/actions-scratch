@@ -1,1 +1,1 @@
-echo "hello from ShopLite"
+echo "bye"
